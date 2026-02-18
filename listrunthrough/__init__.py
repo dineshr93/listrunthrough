@@ -1,6 +1,24 @@
 import webbrowser
 import os
+import sys
 import pyperclip
+
+def get_keypress():
+    """Read a single keypress without requiring Enter."""
+    if sys.platform == 'win32':
+        import msvcrt
+        return msvcrt.getwch()
+    else:
+        import tty
+        import termios
+        fd = sys.stdin.fileno()
+        old_settings = termios.tcgetattr(fd)
+        try:
+            tty.setraw(fd)
+            ch = sys.stdin.read(1)
+        finally:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        return ch
 
 def process_file(file_path):
     # Read the file content
@@ -46,8 +64,10 @@ def process_file(file_path):
         webbrowser.open(url.strip())
 
         # Wait for the user to decide whether to continue or quit
-        user_input = input("Press Enter after closing the browser tab to continue, or type 'q' to quit: ").strip().lower()
-        if user_input in ['q', 'quit']:
+        print("Press Space/Enter to continue, or 'q' to quit: ", end='', flush=True)
+        user_input = get_keypress().lower()
+        print()  # move to next line after keypress
+        if user_input == 'q':
             print("Exiting the script. Progress saved.")
             break
 
