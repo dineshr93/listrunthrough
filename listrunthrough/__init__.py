@@ -1,5 +1,6 @@
 import webbrowser
 import os
+import re
 import sys
 import pyperclip
 
@@ -37,12 +38,12 @@ def process_file(file_path):
             # Remove the line number (everything before the first dot and space)
             component_info = component_info.split(". ", 1)[1].strip()
             # Separate the version from the component name
-            # The version is the last part after the last hyphen
-            component_parts = component_info.rsplit("-", 1)
+            # The version starts at the first hyphen followed by a digit
+            match = re.match(r'^(.+?)-(\d.*)$', component_info)
             
-            if len(component_parts) == 2:
-                component_name = component_parts[0]
-                version = component_parts[1]
+            if match:
+                component_name = match.group(1)
+                version = match.group(2)
                 
                 # remove the .tgz extension from the version
                 if version.endswith(".tgz"):
