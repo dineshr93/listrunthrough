@@ -17,7 +17,22 @@ def process_file(file_path):
             # Split the line into two parts: the component info and the URL
             component_info, url = line.split(" - ")
             # Remove the line number (everything before the first dot and space)
-            component_name_version = component_info.split(". ", 1)[1].replace("-", " ").strip()
+            component_info = component_info.split(". ", 1)[1].strip()
+            # Separate the version from the component name
+            # The version is the last part after the last hyphen
+            component_parts = component_info.rsplit("-", 1)
+            
+            if len(component_parts) == 2:
+                component_name = component_parts[0]
+                version = component_parts[1]
+                
+                # remove the .tgz extension from the version
+                if version.endswith(".tgz"):
+                    version = version[:-4]
+                component_name_version = f"{component_name} {version}"
+            else:
+                # If no version is found, fallback to the original component info
+                component_name_version = component_info
         except (ValueError, IndexError):
             print(f"Skipping invalid line format: {line.strip()}")
             continue
@@ -44,6 +59,7 @@ def process_file(file_path):
             file.writelines(lines)
 
         print(f"Marked line {i + 1} as Done.")
+
 def main():
     file_path = input("Enter the path to the file: ").strip()
     
@@ -56,6 +72,6 @@ def main():
             print("The 'pyperclip' library is required but not installed. Install it using 'pip install pyperclip'.")
             exit(1)
         process_file(file_path)
-
+        
 if __name__ == "__main__":
     main()
